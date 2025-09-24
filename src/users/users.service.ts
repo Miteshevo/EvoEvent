@@ -29,7 +29,7 @@ export class UsersService {
 
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.findOneByEmail(email);
-    if (user && bcrypt.compareSync(password, user.password)) {
+    if (user && await bcrypt.compare(password, user.password)) {
       return { email: user.email, id: user.id };
     }
     return null;
@@ -42,5 +42,14 @@ export class UsersService {
 
   async delete(id: number) {
     await this.usersRepository.delete(id);
+  }
+
+  async updateRefreshToken(userId: number, refreshToken: string) {
+    const hashedRt = await bcrypt.hash(refreshToken, 10);
+    await this.usersRepository.update(userId, { refreshToken: hashedRt });
+  }
+
+  async removeRefreshToken(userId: number) {
+    await this.usersRepository.update(userId, { refreshToken: null });
   }
 }

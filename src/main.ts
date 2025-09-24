@@ -2,12 +2,15 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DocumentBuilder, SwaggerDocumentOptions, SwaggerModule } from '@nestjs/swagger';
+import {
+  DocumentBuilder,
+  SwaggerDocumentOptions,
+  SwaggerModule,
+} from '@nestjs/swagger';
 import { ResponseInterceptor } from '../common/interceptors/response.interceptor';
 import { ApiExceptionsFilter } from '../common/filters/api-exception.filter';
 
 async function bootstrap() {
-  
   const app = await NestFactory.create(AppModule);
 
   const configSwagger = new DocumentBuilder()
@@ -28,14 +31,19 @@ async function bootstrap() {
     )
     .build();
 
-    const options: SwaggerDocumentOptions =  {
-    operationIdFactory: (
-      controllerKey: string,
-      methodKey: string
-    ) => methodKey
+  const options: SwaggerDocumentOptions = {
+    deepScanRoutes: true,
+    operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
   };
 
-  const document = SwaggerModule.createDocument(app, configSwagger,options);
+  const document = SwaggerModule.createDocument(app, configSwagger, options);
+  document.tags = [
+    { name: 'Auth', description: 'Authentication endpoints' },
+    { name: 'Users', description: 'User management endpoints' },
+    { name: 'Category', description: 'Category management endpoints' },
+    { name: 'Event', description: 'Event management endpoints' },
+    { name: 'Public', description: 'Public endpoints' },
+  ];
   SwaggerModule.setup('api-docs', app, document);
 
   app.useGlobalInterceptors(

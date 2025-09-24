@@ -6,7 +6,6 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Observable, map } from 'rxjs';
-
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<T, any> {
   intercept(context: ExecutionContext, next: CallHandler<T>): Observable<any> {
@@ -14,13 +13,24 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, any> {
     const response = ctx.getResponse();
 
     return next.handle().pipe(
-      map((data) => ({
-        success: true,
-        statusCode: response.statusCode || HttpStatus.OK,
-        // timestamp: new Date().toISOString(),
-        message: 'Success',
-        data: data ?? [],
-      })),
+      map((data) => {
+
+        if (data && typeof data === 'object' && 'data' in data && 'total' in data) {
+          return {
+            success: true,
+            statusCode: response.statusCode || HttpStatus.OK,
+            message: 'Success',
+            ...data,
+          };
+        }
+
+        return {
+          success: true,
+          statusCode: response.statusCode || HttpStatus.OK,
+          message: 'Success',
+          data: data ?? [],
+        };
+      }),
     );
   }
 }
